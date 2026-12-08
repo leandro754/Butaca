@@ -1,0 +1,21 @@
+meta {
+  name: Compras por Organizador
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/compras/organizador/2
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("devuelve una lista", function () {
+    expect(res.getBody()).to.be.an("array");
+  });
+}

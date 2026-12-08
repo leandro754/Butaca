@@ -1,0 +1,24 @@
+meta {
+  name: Actualizar Categoria
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/admin/categorias/{{categoriaId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Stand Up {{sufijo}} (Editada)",
+    "descripcion": "Comedia y monologos"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

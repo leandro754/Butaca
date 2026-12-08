@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Butaca API",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Eliminar Usuario
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/admin/usuarios/{{nuevoUsuarioId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+
+  test("explica que hay que desactivarlo", function () {
+    expect(res.getBody().error).to.contain("INACTIVO");
+  });
+}
+
+docs {
+  La auditoria es append-only: un usuario con historial no se borra fisicamente.
+  Antes respondia 500 (violacion de FK); ahora responde 409 y sugiere desactivarlo.
+}

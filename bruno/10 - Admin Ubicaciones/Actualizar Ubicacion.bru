@@ -1,0 +1,35 @@
+meta {
+  name: Actualizar Ubicacion
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/admin/ubicaciones/{{ubicacionId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre_lugar": "Sala Bruno {{sufijo}}",
+    "direccion": "Av. Corrientes 857, CABA",
+    "capacidad_maxima": 3300,
+    "activo": true
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("guarda la capacidad", function () {
+    expect(res.getBody().capacidad_maxima).to.equal(3300);
+  });
+}
+
+docs {
+  Edita la ubicacion recien creada. La version anterior renombraba la ubicacion 1 a un
+  nombre+direccion que ya existia y el backend respondia 500 (uq_ubicacion_nombre_direccion).
+}

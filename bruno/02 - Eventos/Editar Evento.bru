@@ -1,0 +1,59 @@
+meta {
+  name: Editar Evento
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/eventos/{{eventoId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "version": {{eventoVersion}},
+    "titulo_evento": "Recital Demo Butaca {{sufijo}} (Editado)",
+    "descripcion_evento": "Descripcion actualizada",
+    "ubicacion_id": 1,
+    "fecha_evento": "{{fechaEvento}}",
+    "hora_evento": "21:30:00",
+    "precio_entrada_evento": 18000,
+    "cupos_totales_evento": 120,
+    "categoria_id": 1,
+    "organizador_id_evento": 2,
+    "tipos_entrada": [
+      {
+        "nombre": "General",
+        "descripcion": "Acceso general",
+        "precio": 18000,
+        "activo": true
+      }
+    ]
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("eventoVersion", res.getBody().version);
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("no duplica la tarifa General", function () {
+    const tipos = res.getBody().tipos_entrada;
+    expect(tipos).to.have.length(1);
+    expect(tipos[0].id_tipo_entrada).to.equal(bru.getVar("tipoEntradaId"));
+    expect(Number(tipos[0].precio)).to.equal(18000);
+  });
+}
+
+docs {
+  Reenvia el tipo "General" sin id_tipo_entrada, igual que el formulario.
+  Antes del fix el backend intentaba insertar un segundo "General" y respondia 500
+  (violacion de uq_tipo_entrada_evento_nombre). Ahora reutiliza la tarifa existente.
+}

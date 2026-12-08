@@ -1,0 +1,32 @@
+meta {
+  name: Verificar Identidad
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/verificaciones
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  usuario_id: {{nuevoUsuarioId}}
+  nombre_usuario: Lucia
+  apellido_usuario: Gomez
+  dni_usuario: {{nuevoDni}}
+  numero_tramite: 00123456789
+  metodo_verificacion: BIOMETRIA_RENAPER
+  foto_dni: @file(fixtures/dni-frente.png)
+  selfie: @file(fixtures/selfie.png)
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("identidad VERIFICADA", function () {
+    expect(res.getBody().estado_verificacion).to.equal("VERIFICADA");
+  });
+}

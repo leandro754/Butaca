@@ -1,0 +1,53 @@
+meta {
+  name: Comprar Entrada
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/compras
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "evento_id": {{eventoId}},
+    "tipo_entrada_id": {{tipoEntradaId}},
+    "usuario_id": {{clienteId}},
+    "cantidad": 1,
+    "pasarela_pago": "MERCADO_PAGO",
+    "medio_pago": "TARJETA_CREDITO",
+    "ultimos_cuatro_digitos": "4242",
+    "token_pago": "tok_demo_ok",
+    "tipo_comprobante": "FACTURA_B",
+    "asistentes": [
+      {
+        "dni_asistente": "{{clienteDni}}",
+        "nombre_asistente": "Juan Perez"
+      }
+    ]
+  }
+}
+
+script:post-response {
+  const c = res.getBody();
+  bru.setVar("compraId", c.id);
+  bru.setVar("entradaId", c.entradas[0].id_entrada);
+  bru.setVar("codigoEntrada", c.entradas[0].codigo_unico_entrada);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("compra confirmada con pago aprobado", function () {
+    expect(res.getBody().estado_compra).to.equal("CONFIRMADA");
+    expect(res.getBody().pago.estado_pago).to.equal("APROBADO");
+  });
+
+  test("congela el precio editado en la entrada", function () {
+    expect(Number(res.getBody().entradas[0].precio_pagado)).to.equal(18000);
+  });
+}

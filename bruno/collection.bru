@@ -1,0 +1,20 @@
+script:pre-request {
+  // Datos unicos por corrida: la coleccion se puede ejecutar varias veces sobre la misma base.
+  if (!bru.getVar("sufijo")) {
+    const sufijo = String(Date.now()).slice(-7);
+    bru.setVar("sufijo", sufijo);
+    bru.setVar("nuevoDni", "4" + sufijo);
+    bru.setVar("nuevoEmail", `lucia.${sufijo}@butaca.com`);
+    const fecha = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000);
+    bru.setVar("fechaEvento", fecha.toISOString().slice(0, 10));
+  }
+}
+
+docs {
+  Coleccion de pruebas de la API REST de Butaca.
+
+  Ejecutar completa y en orden (Runner de Bruno o `bru run -r --env "Local Default (8081)"`):
+  cada request guarda en variables los ids que crea (evento, tarifa, compra, entrada,
+  usuario, categoria, ubicacion) y los siguientes los reutilizan. Cada request tiene
+  tests, asi que un 4xx/5xx inesperado hace fallar la corrida.
+}

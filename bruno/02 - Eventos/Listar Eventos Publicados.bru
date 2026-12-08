@@ -1,0 +1,25 @@
+meta {
+  name: Listar Eventos Publicados
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/eventos
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("devuelve una lista", function () {
+    expect(res.getBody()).to.be.an("array");
+  });
+
+  test("solo devuelve eventos publicados", function () {
+    res.getBody().forEach((e) => expect(e.estado_publicacion_evento).to.equal("PUBLICADO"));
+  });
+}

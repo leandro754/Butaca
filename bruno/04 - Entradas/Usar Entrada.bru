@@ -1,0 +1,21 @@
+meta {
+  name: Usar Entrada
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/entradas/{{entradaId}}/usar
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("la entrada queda USADA", function () {
+    expect(res.getBody().estado_entrada).to.equal("USADA");
+  });
+}
