@@ -1,0 +1,17 @@
+meta {
+  name: Publicar Evento
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/eventos/{{eventoId}}/publicar
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

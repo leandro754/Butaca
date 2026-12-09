@@ -1,0 +1,41 @@
+meta {
+  name: Register
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre_usuario": "Lucia",
+    "apellido_usuario": "Gomez",
+    "dni_usuario": "{{nuevoDni}}",
+    "email_usuario": "{{nuevoEmail}}",
+    "password_usuario": "secreto123",
+    "rol_usuario": "CLIENTE",
+    "telefono": "1155551234"
+  }
+}
+
+script:post-response {
+  bru.setVar("nuevoUsuarioId", res.getBody().id_usuario);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("no expone la password", function () {
+    expect(res.getBody()).to.not.have.property("password_usuario");
+  });
+
+  test("queda pendiente de KYC", function () {
+    expect(res.getBody().estado_verificacion).to.equal("PENDIENTE");
+  });
+}

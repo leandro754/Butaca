@@ -1,0 +1,52 @@
+meta {
+  name: Crear Evento
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/eventos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo_evento": "Recital Demo Butaca {{sufijo}}",
+    "descripcion_evento": "Evento de prueba creado desde Bruno",
+    "ubicacion_id": 1,
+    "fecha_evento": "{{fechaEvento}}",
+    "hora_evento": "21:00:00",
+    "precio_entrada_evento": 15000,
+    "cupos_totales_evento": 100,
+    "estado_publicacion_evento": "BORRADOR",
+    "imagen_url": "https://ejemplo.com/poster.jpg",
+    "categoria_id": 1,
+    "organizador_id_evento": 2,
+    "tipos_entrada": [
+      {
+        "nombre": "General",
+        "descripcion": "Acceso general",
+        "precio": 15000,
+        "activo": true
+      }
+    ]
+  }
+}
+
+script:post-response {
+  const e = res.getBody();
+  bru.setVar("eventoId", e.id_evento);
+  bru.setVar("eventoVersion", e.version);
+  bru.setVar("tipoEntradaId", e.tipos_entrada[0].id_tipo_entrada);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("se crea en borrador", function () {
+    expect(res.getBody().estado_publicacion_evento).to.equal("BORRADOR");
+  });
+}

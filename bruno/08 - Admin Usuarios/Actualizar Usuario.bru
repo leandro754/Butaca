@@ -1,0 +1,31 @@
+meta {
+  name: Actualizar Usuario
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/admin/usuarios/{{nuevoUsuarioId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre_usuario": "Lucia",
+    "apellido_usuario": "Gomez",
+    "dni_usuario": "{{nuevoDni}}",
+    "email_usuario": "{{nuevoEmail}}",
+    "telefono": "1144445555"
+  }
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("guarda el telefono", function () {
+    expect(res.getBody().telefono).to.equal("1144445555");
+  });
+}

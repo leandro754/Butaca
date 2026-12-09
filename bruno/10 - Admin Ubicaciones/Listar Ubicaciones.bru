@@ -1,0 +1,21 @@
+meta {
+  name: Listar Ubicaciones
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/admin/ubicaciones
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("devuelve una lista", function () {
+    expect(res.getBody()).to.be.an("array");
+  });
+}

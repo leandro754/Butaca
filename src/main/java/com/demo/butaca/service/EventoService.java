@@ -31,7 +31,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -305,9 +304,19 @@ public class EventoService {
             }
             TipoEntrada tipo;
             if (dto.getIdTipoEntrada() == null) {
-                tipo = new TipoEntrada();
-                tipo.setEvento(evento);
-                evento.getTiposEntrada().add(tipo);
+                // Sin id: si el evento ya tiene una tarifa con ese nombre se actualiza en lugar de
+                // insertar un duplicado que viola uq_tipo_entrada_evento_nombre.
+                String nombre = dto.getNombre().trim();
+                tipo = evento.getTiposEntrada().stream()
+                        .filter(value -> value.getIdTipoEntrada() != null && nombre.equalsIgnoreCase(value.getNombreTipoEntrada()))
+                        .findFirst().orElse(null);
+                if (tipo == null) {
+                    tipo = new TipoEntrada();
+                    tipo.setEvento(evento);
+                    evento.getTiposEntrada().add(tipo);
+                } else if (!ids.add(tipo.getIdTipoEntrada())) {
+                    throw new IllegalArgumentException("Tipo de entrada repetido");
+                }
             } else {
                 if (!ids.add(dto.getIdTipoEntrada())) throw new IllegalArgumentException("Tipo de entrada repetido");
                 tipo = evento.getTiposEntrada().stream().filter(value -> dto.getIdTipoEntrada().equals(value.getIdTipoEntrada()))

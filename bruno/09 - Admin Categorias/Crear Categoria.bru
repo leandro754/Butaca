@@ -1,0 +1,28 @@
+meta {
+  name: Crear Categoria
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/admin/categorias
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Stand Up {{sufijo}}",
+    "descripcion": "Shows de comedia y monologos"
+  }
+}
+
+script:post-response {
+  bru.setVar("categoriaId", res.getBody().id_categoria);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

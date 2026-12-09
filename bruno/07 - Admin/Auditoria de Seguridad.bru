@@ -1,0 +1,17 @@
+meta {
+  name: Auditoria de Seguridad
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/admin/auditoria
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

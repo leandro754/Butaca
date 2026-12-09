@@ -1,0 +1,30 @@
+meta {
+  name: Crear Notificacion
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/notificaciones
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "usuario_id": {{clienteId}},
+    "evento_id": {{eventoId}},
+    "mensaje": "Recordatorio: tu evento comienza hoy a las 21:00",
+    "tipo": "RECORDATORIO"
+  }
+}
+
+script:post-response {
+  bru.setVar("notificacionId", res.getBody().id_notificacion);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

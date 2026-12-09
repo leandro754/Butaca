@@ -1,0 +1,30 @@
+meta {
+  name: Crear Ubicacion
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/admin/ubicaciones
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre_lugar": "Sala Bruno {{sufijo}}",
+    "direccion": "Av. Corrientes 857, CABA",
+    "capacidad_maxima": 3262,
+    "activo": true
+  }
+}
+
+script:post-response {
+  bru.setVar("ubicacionId", res.getBody().id_ubicacion);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

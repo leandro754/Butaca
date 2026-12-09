@@ -9,6 +9,7 @@ import com.demo.butaca.model.VerificacionIdentidad;
 import com.demo.butaca.repository.RolRepository;
 import com.demo.butaca.repository.UsuarioRepository;
 import com.demo.butaca.repository.VerificacionIdentidadRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -114,7 +115,13 @@ public class UsuarioService {
         if (!usuarioRepository.existsById(id)) {
             throw new IllegalArgumentException("Usuario no encontrado");
         }
-        usuarioRepository.deleteById(id);
+        try {
+            usuarioRepository.deleteById(id);
+            usuarioRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            // La auditoria es append-only: un usuario con historial no se borra, se desactiva.
+            throw new IllegalStateException("El usuario tiene historial asociado (auditoria, compras o entradas). Cambiá su estado a INACTIVO");
+        }
     }
 
     private Usuario buscarUsuario(Long id) {

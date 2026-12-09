@@ -1,0 +1,21 @@
+meta {
+  name: Compras por Usuario
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/compras/usuario/{{clienteId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("devuelve una lista", function () {
+    expect(res.getBody()).to.be.an("array");
+  });
+}

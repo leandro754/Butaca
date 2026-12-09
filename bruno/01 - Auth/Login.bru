@@ -1,0 +1,33 @@
+meta {
+  name: Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email_usuario": "cliente@butaca.com",
+    "password_usuario": "cliente123"
+  }
+}
+
+script:post-response {
+  bru.setVar("clienteId", res.getBody().id_usuario);
+  bru.setVar("clienteDni", res.getBody().dni_usuario);
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("devuelve el cliente demo", function () {
+    expect(res.getBody().rol_usuario).to.equal("CLIENTE");
+  });
+}

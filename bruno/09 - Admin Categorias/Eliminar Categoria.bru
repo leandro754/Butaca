@@ -1,0 +1,17 @@
+meta {
+  name: Eliminar Categoria
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/admin/categorias/{{categoriaId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Cambiar Estado Usuario
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/admin/usuarios/{{nuevoUsuarioId}}/estado?estado=ACTIVO
+  body: none
+  auth: none
+}
+
+params:query {
+  estado: ACTIVO
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

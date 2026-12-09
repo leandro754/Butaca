@@ -79,7 +79,7 @@ Ejemplo de request de compra:
 - `PUT /api/admin/usuarios/{id}`
 - `PUT /api/admin/usuarios/{id}/estado`
 - `PUT /api/admin/usuarios/{id}/rol`
-- `DELETE /api/admin/usuarios/{id}`
+- `DELETE /api/admin/usuarios/{id}` - responde `409` si el usuario tiene historial (auditoria, compras o entradas); en ese caso se desactiva con `PUT /api/admin/usuarios/{id}/estado?estado=INACTIVO`.
 - `GET /api/admin/categorias`
 - `POST /api/admin/categorias`
 - `GET /api/admin/ubicaciones`
@@ -98,3 +98,15 @@ Ejemplo de request de compra:
 ## Contratos de eventos de la version integrada
 
 La edicion acepta `version` y `tipos_entrada`. La cancelacion requiere JSON con `confirmar_reembolsos`, `titulo_confirmacion` y `version`. Consultar los nombres exactos de estos campos en los DTO y la guia de correo y eventos. Las consultas de notificaciones se marcan con `PUT /api/notificaciones/{id}/leida`.
+
+En `tipos_entrada`, un tipo enviado sin `id_tipo_entrada` cuyo nombre coincide con una tarifa existente del evento actualiza esa tarifa en lugar de crear otra (el modelo exige `UNIQUE (id_evento, nombre_tipo_entrada)`).
+
+En `POST /api/compras`, si el `dni_asistente` ya existe como persona, `nombre_asistente` debe coincidir con su nombre o apellido; si no, responde `400`.
+
+## Errores
+
+Todas las respuestas de error tienen la forma `{"error": "..."}` (las validaciones agregan `fields`).
+
+- `400`: datos invalidos o recurso inexistente.
+- `409`: conflicto de estado, version desactualizada (`@Version`) o violacion de una restriccion unica o foranea del modelo.
+- `500`: error no controlado; se registra en el log del backend.

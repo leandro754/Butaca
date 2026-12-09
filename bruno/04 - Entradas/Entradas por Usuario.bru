@@ -1,0 +1,21 @@
+meta {
+  name: Entradas por Usuario
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/entradas/usuario/{{clienteId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("devuelve una lista", function () {
+    expect(res.getBody()).to.be.an("array");
+  });
+}

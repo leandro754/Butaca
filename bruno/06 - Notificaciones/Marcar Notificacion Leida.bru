@@ -1,0 +1,17 @@
+meta {
+  name: Marcar Notificacion Leida
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/notificaciones/{{notificacionId}}/leida
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

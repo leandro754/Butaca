@@ -1,0 +1,21 @@
+meta {
+  name: Cambiar Rol Usuario
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/admin/usuarios/{{nuevoUsuarioId}}/rol?rol=CLIENTE
+  body: none
+  auth: none
+}
+
+params:query {
+  rol: CLIENTE
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
