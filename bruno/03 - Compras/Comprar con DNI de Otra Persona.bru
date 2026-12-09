@@ -1,0 +1,46 @@
+meta {
+  name: Comprar con DNI de Otra Persona
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/compras
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "evento_id": {{eventoId}},
+    "tipo_entrada_id": {{tipoEntradaId}},
+    "usuario_id": {{clienteId}},
+    "cantidad": 1,
+    "pasarela_pago": "MERCADO_PAGO",
+    "medio_pago": "TARJETA_CREDITO",
+    "ultimos_cuatro_digitos": "4242",
+    "token_pago": "tok_demo_ok",
+    "tipo_comprobante": "FACTURA_B",
+    "asistentes": [
+      {
+        "dni_asistente": "30111222",
+        "nombre_asistente": "juan"
+      }
+    ]
+  }
+}
+
+tests {
+  test("responde 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("rechaza el DNI registrado con otro nombre", function () {
+    expect(res.getBody().error).to.contain("otro nombre");
+  });
+}
+
+docs {
+  persona.dni_persona es UNIQUE. La coleccion original compraba con el DNI 30111222 (del admin)
+  y nombre "juan": la entrada quedaba a nombre de Admin Sistema sin aviso. Ahora se rechaza.
+}

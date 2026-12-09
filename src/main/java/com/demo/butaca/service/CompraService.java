@@ -46,6 +46,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -318,18 +319,40 @@ public class CompraService {
     private Persona resolverPersonaTitular(String dniStr, String nombreCompleto, String emailDefault) {
         String digitos = dniStr == null ? "" : dniStr.replaceAll("\\D", "");
         Long dniLong = digitos.isEmpty() ? Math.abs(UUID.randomUUID().getMostSignificantBits() % 90000000L) + 10000000L : Long.parseLong(digitos);
-        return personaRepository.findByDniPersona(dniLong).orElseGet(() -> {
-            String limpio = nombreCompleto == null || nombreCompleto.isBlank() ? "Titular Nominal" : nombreCompleto.trim();
-            int espacio = limpio.indexOf(' ');
-            String nombre = espacio > 0 ? limpio.substring(0, espacio).trim() : limpio;
-            String apellido = espacio > 0 ? limpio.substring(espacio + 1).trim() : "Titular";
-            return personaRepository.save(Persona.builder()
-                    .dniPersona(dniLong)
-                    .nombrePersona(nombre)
-                    .apellidoPersona(apellido)
-                    .emailPersona(emailDefault)
-                    .build());
-        });
+        Persona existente = personaRepository.findByDniPersona(dniLong).orElse(null);
+        if (existente != null) {
+            // persona.dni_persona es UNIQUE: el titular se reutiliza solo si el nombre declarado es compatible.
+            if (!nombreCompatible(nombreCompleto, existente)) {
+                throw new IllegalArgumentException("El DNI " + digitos + " ya está registrado con otro nombre. Revisá el nombre del asistente");
+            }
+            return existente;
+        }
+        String limpio = nombreCompleto == null || nombreCompleto.isBlank() ? "Titular Nominal" : nombreCompleto.trim();
+        int espacio = limpio.indexOf(' ');
+        String nombre = espacio > 0 ? limpio.substring(0, espacio).trim() : limpio;
+        String apellido = espacio > 0 ? limpio.substring(espacio + 1).trim() : "Titular";
+        return personaRepository.save(Persona.builder()
+                .dniPersona(dniLong)
+                .nombrePersona(nombre)
+                .apellidoPersona(apellido)
+                .emailPersona(emailDefault)
+                .build());
+    }
+
+    private boolean nombreCompatible(String declarado, Persona persona) {
+        String nombreDeclarado = normalizarNombre(declarado);
+        String nombre = normalizarNombre(persona.getNombrePersona());
+        String apellido = normalizarNombre(persona.getApellidoPersona());
+        return (!nombre.isBlank() && nombreDeclarado.contains(nombre))
+                || (!apellido.isBlank() && nombreDeclarado.contains(apellido));
+    }
+
+    private String normalizarNombre(String valor) {
+        if (valor == null) {
+            return "";
+        }
+        return Normalizer.normalize(valor, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").trim();
     }
 
     @Transactional(readOnly = true)

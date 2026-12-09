@@ -42,10 +42,10 @@ ubicacion)
   ;;
 titular)
   echo "MODELO  entrada.id_persona_titular -> persona (dni_persona UNIQUE)"; echo
-  SQL "SELECT p.id_persona, p.dni_persona, p.nombre_persona, u.email_usuario FROM persona p LEFT JOIN usuario u ON u.id_persona=p.id_persona WHERE p.dni_persona=30111222"
+  Q="SELECT p.id_persona, p.dni_persona, p.nombre_persona, p.apellido_persona, COUNT(e.id_entrada) entradas_titular FROM persona p LEFT JOIN entrada e ON e.id_persona_titular=p.id_persona WHERE p.dni_persona=30111222 GROUP BY p.id_persona, p.dni_persona, p.nombre_persona, p.apellido_persona"
+  SQL "$Q"
   echo "  # Bruno original: asistente {dni 30111222, nombre \"juan\"} -> ese DNI es del admin"
   API POST $B/compras '{"evento_id":1,"tipo_entrada_id":1,"usuario_id":4,"cantidad":1,"pasarela_pago":"MERCADO_PAGO","medio_pago":"TARJETA_CREDITO","ultimos_cuatro_digitos":"4242","token_pago":"tok_demo_ok","tipo_comprobante":"FACTURA_B","asistentes":[{"dni_asistente":"30111222","nombre_asistente":"juan"}]}'
-  C=$(J o.id)
-  SQL "SELECT e.id_entrada, e.id_compra, p.dni_persona, p.nombre_persona, p.apellido_persona FROM entrada e JOIN persona p ON p.id_persona=e.id_persona_titular WHERE e.id_compra=$C"
+  SQL "$Q"
   ;;
 esac

@@ -46,9 +46,12 @@ class EventConfigurationTests {
         CompraRequestDTO request = new CompraRequestDTO(); request.setEventoId(event.getIdEvento()); request.setTipoEntradaId(type);
         request.setCantidad(quantity); request.setUsuarioId(users.findByEmailUsuarioIgnoreCase("cliente@butaca.com").orElseThrow().getIdUsuario());
         request.setMedioPago("TARJETA_DEBITO");
-        String dni = users.findById(request.getUsuarioId()).orElseThrow().getDniUsuario();
+        var buyer = users.findById(request.getUsuarioId()).orElseThrow();
+        String dni = buyer.getDniUsuario();
+        // persona.dni_persona es UNIQUE: el comprador declara su nombre y los acompañantes usan DNIs libres del seed.
         request.setAsistentes(java.util.stream.IntStream.range(0, quantity)
-                .mapToObj(i -> new AsistenteNominalDTO(String.valueOf(Long.parseLong(dni) + i), "Asistente Prueba " + i)).toList());
+                .mapToObj(i -> new AsistenteNominalDTO(i == 0 ? dni : String.valueOf(46000000L + i),
+                        i == 0 ? buyer.getNombreUsuario() + " " + buyer.getApellidoUsuario() : "Asistente Prueba " + i)).toList());
         return purchases.comprarEntrada(request);
     }
 

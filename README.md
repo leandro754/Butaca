@@ -98,6 +98,18 @@ pnpm run build
 
 Las pruebas de integración comprueban catálogo, compra nominal, verificación KYC, rechazos de pago, auditoría persistente e integridad del comprobante. No incluyen una prueba de carga ni una prueba concurrente de sobreventa.
 
+### Pruebas de API con Bruno
+
+La carpeta `bruno/` es una colección de [Bruno](https://www.usebruno.com/) con 46 requests y 75 tests. Los requests encadenan los ids que crean (evento, tarifa, compra, entrada, usuario, categoría, ubicación) mediante variables, así que se ejecuta completa y en orden. Usa datos únicos en cada corrida, por lo que se puede repetir sobre la misma base.
+
+```bash
+# con la demo levantada en 8081
+cd bruno
+npx @usebruno/cli run -r --env "Local Default (8081)"
+```
+
+En [docs/demo/bruno-bug.md](docs/demo/bruno-bug.md) están el bug que la colección ocultaba, las correcciones, la comparación de los cambios en la base con el modelo de datos y el [video de la demostración](docs/demo/bruno-bug-demo.mp4).
+
 ## Estructura
 
 ```text
@@ -106,6 +118,7 @@ src/main/resources/           Configuración de Spring Boot y perfiles
 src/test/                     Pruebas de integración
 frontend/src/                 Interfaz React y servicios HTTP
 scripts/                      Arranque de demo y desarrollo
+bruno/                        Colección de pruebas de API (Bruno)
 docs/                         Arquitectura, API, modelo y material de exposición
 butaca.dbml                   Modelo relacional de referencia
 docs/drawdb-butaca-modelado-datos.json  Diagrama DrawDB de 16 entidades
